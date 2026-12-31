@@ -1,0 +1,13 @@
+{
+  "name": "zuzu-no-jinja",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/core.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "start": "python3 -m http.server 3000 --bind 0.0.0.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}
