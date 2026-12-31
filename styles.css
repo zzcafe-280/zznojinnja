@@ -328,3 +328,5 @@ body[data-screen="shop"] { --section:#766087; --section-tint:#f1eaf4; --section-
 @media(max-width:600px) { .home-menu { grid-template-columns:1fr; } .shop-menu-art { flex-shrink:0;width:93px;height:85px;font-size:39px; } .shop-menu-art>span { font-size:13px; } .brand { font-size:14px;gap:5px; } .site-header nav a { width:28px; } .site-header { gap:4px; } .site-header .year { display:none; } .offering-shelf { padding:12px 9px;border-width:5px; } .shop-grid { gap:15px 9px; } .offering { padding:8px 5px; } .offering-art { height:144px; } .offering-label h2 { font-size:14px; } }
 
 .shop-token-label {display:flex;flex-direction:column;gap:8px;font-size:12px}.shop-token-label input,#shop-edit-list select {padding:9px;border:1px solid #ccc;border-radius:4px;font-size:16px}#shop-free {background:#f1eaf4;padding:10px;font-size:12px}
+
+#shop-cover {width:100%;height:100%;object-fit:contain}.shop-cover-fallback {font:600 55px var(--serif)}.shop-cover-fallback>span {display:block;font-size:18px}.shop-menu-art:has(#shop-cover:not([hidden])) .shop-cover-fallback {display:none}

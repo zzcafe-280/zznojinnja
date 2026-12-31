@@ -65,7 +65,10 @@ async function openAdmin() {
   removed=new Set(published.filter(item=>!draft.some(row=>row.number===item.number)).map(item=>item.number+'.png'));
   editor(); message('編集は下書きです。「全員に公開」で設定と画像をまとめてGitHubに保存します。'); $('#shop-admin').showModal();
 }
+function cover(content) { const image=$('#shop-cover'); image.hidden=false; image.onerror=()=>{image.hidden=true;}; image.src=content?'data:image/png;base64,'+content:`https://raw.githubusercontent.com/${repo}/${branch}/items/entrance.png?v=${Date.now()}`; }
 async function init() {
+  cover();
+  $('#shop-cover-upload').onchange=async event=>{ const file=event.target.files[0];if(!file)return;if(file.size>8*1024*1024){message('PNGは8MB以下にしてください。');return;}const bytes=new Uint8Array(await file.arrayBuffer());if(bytes.slice(0,8).join(',')!=='137,80,78,71,13,10,26,10'){message('PNGを選んでください。');return;}let data='';for(const byte of bytes)data+=String.fromCharCode(byte);const content=btoa(data);uploads.set('entrance.png',content);cover(content);message('入口イラストを保存予定にしました。「全員に公開」で反映されます。');};
   try { try {const file=await request('/contents/items/catalog.json?ref='+encodeURIComponent(branch));catalogSha=file.sha;const bytes=Uint8Array.from(atob(file.content.replace(/\s/g,'')),c=>c.charCodeAt(0));published=validateCatalog(JSON.parse(new TextDecoder().decode(bytes)));}catch{} const response=await fetch(new URL('./items/catalog.json',import.meta.url),{cache:'no-cache'});if(!response.ok)throw Error();const fallback=validateCatalog(await response.json());if(!published.length)published=fallback;render(published); }
   catch { $('#shop-status').textContent='一覧を読み込めませんでした。再読み込みしてください。'; }
   let timer=null, pointer=null;
