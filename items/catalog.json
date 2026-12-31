@@ -1,10 +1,72 @@
 [
-  {"number":"01","name":"屏風","author":"","shareId":"","visible":true},
-  {"number":"02","name":"破魔矢","author":"","shareId":"","visible":true},
-  {"number":"03","name":"ひつじの置物","author":"","shareId":"","visible":true},
-  {"number":"04","name":"鏡餅","author":"","shareId":"","visible":true},
-  {"number":"05","name":"招き猫","author":"","shareId":"","visible":true},
-  {"number":"06","name":"鏡餅 別型","author":"","shareId":"","visible":true},
-  {"number":"07","name":"だるま","author":"","shareId":"","visible":true},
-  {"number":"08","name":"しめ飾り","author":"","shareId":"","visible":true}
+  {
+    "number": "01",
+    "name": "びょうぶ",
+    "author": "atychi",
+    "shareId": "3867175764",
+    "visible": true
+  },
+  {
+    "number": "02",
+    "name": "矢",
+    "author": "atychi",
+    "shareId": "3867175990",
+    "visible": true
+  },
+  {
+    "number": "03",
+    "name": "ひつじ",
+    "author": "atychi",
+    "shareId": "3867174064",
+    "visible": true
+  },
+  {
+    "number": "04",
+    "name": "鏡餅",
+    "author": "atychi",
+    "shareId": "3867176714",
+    "visible": true
+  },
+  {
+    "number": "05",
+    "name": "招き白猫",
+    "author": "yume",
+    "shareId": "3867175248",
+    "visible": true
+  },
+  {
+    "number": "06",
+    "name": "招き黒猫",
+    "author": "yume",
+    "shareId": "3867175511",
+    "visible": true
+  },
+  {
+    "number": "07",
+    "name": "だるま",
+    "author": "yume",
+    "shareId": "3867174407",
+    "visible": true
+  },
+  {
+    "number": "08",
+    "name": "しめ飾り",
+    "author": "yume",
+    "shareId": "3867176364",
+    "visible": true
+  },
+  {
+    "number": "09",
+    "name": "お守り（壁）",
+    "author": "yume",
+    "shareId": "3867174620",
+    "visible": true
+  },
+  {
+    "number": "10",
+    "name": "お守り（床）",
+    "author": "yume",
+    "shareId": "3867174852",
+    "visible": true
+  }
 ]

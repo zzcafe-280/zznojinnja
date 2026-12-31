@@ -4,7 +4,7 @@ let catalogSha = null;
 let published = [], draft = [], files = [], removed = new Set();
 const uploads = new Map();
 const repo = 'zzcafe-280/zznojinnja';
-const branch = location.hostname.endsWith('preview.chatgpt.site') || ['localhost','127.0.0.1'].includes(location.hostname) ? 'feat/shrine-renewal' : 'main';
+const branch = 'main';
 const api = `https://api.github.com/repos/${repo}`;
 async function request(path, method = 'GET', data, token = '') {
  const response = await fetch(api + path, { method, cache:'no-store', headers:{ Accept:'application/vnd.github+json', ...(token ? {Authorization:`Bearer ${token}`} : {}), ...(data ? {'Content-Type':'application/json'} : {}) }, ...(data ? {body:JSON.stringify(data)} : {}) });
