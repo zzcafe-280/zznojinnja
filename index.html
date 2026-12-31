@@ -17,6 +17,7 @@
       <a href="#draw" data-nav="draw" aria-label="絵馬を書く" title="絵馬を書く"><img class="icon" src="assets/icons/pencil.svg" alt=""></a>
       <a href="#gallery" data-nav="gallery" aria-label="みんなの絵馬" title="みんなの絵馬"><img class="icon" src="assets/icons/images.svg" alt=""></a>
       <a href="#omikuji" data-nav="omikuji" aria-label="おみくじ" title="おみくじ"><img class="icon" src="assets/icons/scroll-text.svg" alt=""></a>
+      <a href="#shop" data-nav="shop" aria-label="授与所" title="授与所"><span aria-hidden="true">授</span></a>
     </nav>
     <span class="year">2027</span>
   </header>
@@ -39,6 +40,7 @@
           <span class="menu-art" aria-hidden="true"><img src="assets/omikuji-illustration.png" alt="" width="140" height="140"></span>
           <span class="menu-copy"><span class="menu-title">おみくじを引く</span><span class="menu-caption">今日の運だめし。</span></span><span class="menu-arrow" aria-hidden="true">→</span>
         </a>
+        <a href="#shop" class="menu-shop"><span class="shop-menu-art" aria-hidden="true">授<span>与 所</span></span><span class="menu-copy"><span class="menu-title">授与所</span><span class="menu-caption">みんなで作ったアイテム</span></span><span class="menu-arrow" aria-hidden="true">→</span></a>
       </div>
     </section>
 
@@ -84,10 +86,18 @@
         </div>
         <div id="fortune-result-wrap" class="fortune-result-wrap" hidden><p class="fortune-drawn-note">今回のおみくじ</p><div id="fortune-placeholder" hidden></div><article id="fortune-paper" class="fortune-paper" hidden aria-label="おみくじの結果"><div class="paper-inner"><div class="paper-top"><span>ずずノ神社</span><span>令和九年 初詣</span></div><p id="fortune-number" class="fortune-number"></p><p class="fortune-label">御神籤</p><h2 id="fortune-name"></h2><h3 id="fortune-title"></h3><p id="fortune-poem" class="fortune-poem"></p><div class="fortune-divider" aria-hidden="true"></div><dl id="fortune-details" class="fortune-details"></dl><div id="focus-blessing" class="focus-blessing"></div><p class="paper-bottom">二〇二七年 · ずずノ神社</p></div></article><div id="fortune-actions" class="fortune-actions" hidden><button id="download-fortune" class="button secondary" aria-label="おみくじを画像で保存"><img class="icon" src="assets/icons/download.svg" alt="">保存</button><button id="share-fortune" class="button secondary"><img class="icon" src="assets/icons/external-link.svg" alt="">Xで共有</button></div></div></div>
     </section>
+    <section id="shop" class="screen" hidden aria-labelledby="shop-title">
+      <div class="page-heading"><h1 id="shop-title">授与所</h1><a class="icon-button" href="#home" aria-label="ホームへ"><img class="icon" src="assets/icons/house.svg" alt=""></a></div>
+      <p class="shop-intro">GOGHで使える、手づくりの品々。</p>
+      <p id="shop-preview-note" hidden>下書きの確認中です。ほかの人には表示されません。</p>
+      <p id="shop-status" role="status">品物を並べています…</p>
+      <div class="offering-shelf"><div id="shop-grid" class="shop-grid"></div></div>
+    </section>
   </main>
-  <footer class="site-footer"><small>GOGH 非公式ファンサイト</small><details class="credits"><summary>素材</summary><div class="credits-content"><p>イラスト：<a href="https://www.irasutoya.com/" target="_blank" rel="noopener noreferrer">いらすとや</a>（みふねたかし） / <a href="https://www.irasutoya.com/p/terms.html" target="_blank" rel="noopener noreferrer">利用規約</a></p><p>効果音：<a href="https://kenney.nl/assets/casino-audio" target="_blank" rel="noopener noreferrer">Kenney · Casino Audio</a> / <a href="assets/sounds/KENNEY-LICENSE.txt">CC0</a></p><p>アイコン：<a href="https://lucide.dev/" target="_blank" rel="noopener noreferrer">Lucide</a> / <a href="assets/LUCIDE-LICENSE.txt">ISC License</a></p><a href="assets/CREDITS.md">出典一覧</a></div></details></footer>
+  <footer class="site-footer"><small>GOGH 非公式ファンサイト</small><button id="shop-admin-dot" type="button" aria-label="管理入口" title="管理入口" class="admin-dot">・</button><details class="credits"><summary>素材</summary><div class="credits-content"><p>イラスト：<a href="https://www.irasutoya.com/" target="_blank" rel="noopener noreferrer">いらすとや</a>（みふねたかし） / <a href="https://www.irasutoya.com/p/terms.html" target="_blank" rel="noopener noreferrer">利用規約</a></p><p>効果音：<a href="https://kenney.nl/assets/casino-audio" target="_blank" rel="noopener noreferrer">Kenney · Casino Audio</a> / <a href="assets/sounds/KENNEY-LICENSE.txt">CC0</a></p><p>アイコン：<a href="https://lucide.dev/" target="_blank" rel="noopener noreferrer">Lucide</a> / <a href="assets/LUCIDE-LICENSE.txt">ISC License</a></p><a href="assets/CREDITS.md">出典一覧</a></div></details></footer>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <dialog id="ema-dialog"><button id="close-ema-dialog" class="dialog-close" aria-label="閉じる"><img class="icon" src="assets/icons/x.svg" alt=""></button><h2 id="ema-dialog-title">奉納された絵馬</h2><canvas id="ema-preview" width="1640" height="1040"></canvas><button id="download-gallery-ema" class="button secondary" aria-label="この絵馬を画像で保存"><img class="icon" src="assets/icons/download.svg" alt="">保存</button></dialog>
+  <dialog id="shop-admin" class="shop-admin"><button id="close-shop-admin" class="dialog-close" aria-label="管理を閉じる">×</button><h2>授与所の管理</h2><p>画像は items/01.png、02.png… と同じ番号でGitHubに入れます。</p><p>長押しは入口を隠す仕組みです。公開内容を書き換えられるのはGitHubの編集権限がある人だけです。</p><p id="shop-free"></p><label class="shop-token-label">GitHub接続キー（保存しません）<input id="shop-token" type="password" autocomplete="off" placeholder="このリポジトリだけのContents書き込みキー"></label><p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">接続キーを作成</a>：対象を zznojinnja、Repository permissions の Contents を Read and write にします。</p><div id="shop-edit-list"></div><div class="admin-actions"><button id="shop-add" class="button" type="button">作品を追加</button><button id="shop-preview" class="button" type="button">下書きを見る</button><button id="shop-publish" class="button primary" type="button">全員に公開</button><button id="shop-export" class="button primary" type="button">設定を書き出す</button><label class="button">設定を読む<input id="shop-import" type="file" accept=".json,application/json" hidden></label><button id="shop-reset" class="button" type="button">下書きを戻す</button><a class="button" href="https://github.com/zzcafe-280/zznojinnja/upload/feat/shrine-renewal/items" target="_blank" rel="noopener noreferrer">GitHubを開く</a></div><p id="shop-admin-status" role="status"></p></dialog>
   <noscript><p class="noscript">絵馬やおみくじを楽しむには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
 </body>
 </html>

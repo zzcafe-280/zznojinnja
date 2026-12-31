@@ -3,6 +3,7 @@ import { SEASON_YEAR, SITE_URL } from './config.mjs';
 import { listEmas, saveEma } from './firebase.mjs';
 import { OmikujiDraw } from './omikuji.mjs';
 import { Effects } from './effects.mjs';
+import './shop.mjs';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -341,7 +342,7 @@ $('#download-fortune').onclick = async () => {
 };
 function navigate() {
   finishStroke();
-  const name = location.hash.slice(1), id = ['home','draw','gallery','omikuji'].includes(name) ? name : 'home';
+  const name = location.hash.slice(1), id = ['home','draw','gallery','omikuji','shop'].includes(name) ? name : 'home';
   document.body.dataset.screen = id;
   if (id !== 'omikuji') effects.stop();
   $$('.screen').forEach(section => { section.hidden = section.id !== id; section.classList.toggle('active', section.id === id); });

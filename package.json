@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
-    "start": "python3 -m http.server 3000 --bind 0.0.0.0"
+    "start": "python3 -m http.server 3000 --bind 0.0.0.0",
+    "test:shop": "node tests/shop-browser.cjs"
   },
   "devDependencies": {
     "playwright": "^1.66.1"
