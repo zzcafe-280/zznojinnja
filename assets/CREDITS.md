@@ -26,3 +26,24 @@
 ## 絵馬の背景
 
 ema.png は元のプロジェクトで提供された画像を継続利用しています。過去の絵馬と同じ背景・座標で表示します。
+
+## 効果音：Kenney Casino Audio 1.1
+
+- 作者：Kenney Vleugels（Kenney.nl）
+- 配布元：https://kenney.nl/assets/casino-audio
+- ライセンス：CC0 https://creativecommons.org/publicdomain/zero/1.0/
+- 原パッケージのライセンス：sounds/KENNEY-LICENSE.txt
+- BGM・旋律・声は使用していません。短い物音を使用しています。
+
+| 同梱ファイル | 原ファイル | 使用場面 |
+| --- | --- | --- |
+| sounds/choose.mp3 | Audio/chip-lay-1.ogg | 箱の選択 |
+| sounds/shake.mp3 | Audio/dice-shake-1.ogg | 筒を振る |
+| sounds/slip.mp3 | Audio/card-slide-1.ogg | くじを出す |
+| sounds/open.mp3 | Audio/card-fan-1.ogg | 紙を開く |
+
+元のOGGを互換性のためMP3に変換しています。再生音量はアプリ側で調整しています。
+
+## 背景
+
+現時点ではCSSによる市松模様と金線です。チャットに示された参考画像の元ファイルは未取得のため、参考画像そのものは含めていません。

@@ -1,12 +1,13 @@
-import { WIDTH, HEIGHT, paintStroke, compactStrokes, yearOf, galleryYears, fortunes, pickFortune } from './core.mjs';
+import { WIDTH, HEIGHT, paintStroke, compactStrokes, yearOf, galleryYears } from './core.mjs';
 import { SEASON_YEAR, SITE_URL } from './config.mjs';
 import { listEmas, saveEma } from './firebase.mjs';
+import { OmikujiDraw } from './omikuji.mjs';
+import { Effects } from './effects.mjs';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const DRAFT_KEY = `ema_draft_${SEASON_YEAR}_v2`;
 const OWNER_KEY = 'ema_owner_id_v1';
-const FORTUNE_KEY = `zuzu_fortune_${SEASON_YEAR}`;
 let toastTimer;
 function toast(message, error = false) {
   const box = $('#toast'); box.textContent = message; box.classList.toggle('error', error); box.hidden = false;
@@ -165,11 +166,11 @@ $('#save-ema').onclick = async () => {
   } finally { saving = false; button.disabled = false; button.innerHTML = '<img class="icon" src="assets/icons/upload.svg" alt="">奉納する'; }
 };
 
-let allItems = null, selectedYear = SEASON_YEAR, visibleCount = 18, galleryLoading = false, galleryVersion = 0;
+let allItems = null, selectedYear = 'archive', visibleCount = 18, galleryLoading = false, galleryVersion = 0;
 let selectedEma = null;
 function renderYearTabs() {
   const tabs = $('#year-tabs'); tabs.replaceChildren();
-  const choices = [...galleryYears(allItems || [], SEASON_YEAR), 'archive'];
+  const choices = ['archive', ...galleryYears(allItems || [], SEASON_YEAR)];
   choices.forEach(year => {
     const button = document.createElement('button'); button.className = 'year-tab'; button.textContent = year === 'archive' ? 'これまでの絵馬' : `${year}年${year === SEASON_YEAR ? ' · 今年' : ''}`;
     button.setAttribute('aria-pressed', String(year === selectedYear)); button.onclick = () => { selectedYear = year; visibleCount = 18; renderGallery(); }; tabs.append(button);
@@ -215,29 +216,79 @@ async function loadGallery(force = false) {
 $('#refresh-gallery').onclick = () => loadGallery(true);
 $('#more-gallery').onclick = () => { visibleCount += 18; renderGallery(); };
 
-let currentFortune = null, fortuneBusy = false;
+const ritual = new OmikujiDraw();
+const effects = new Effects(stored('zuzu_sound') !== 'off');
+let currentFortune = null;
+function updateSoundButton() {
+  const enabled = effects.enabled, button = $('#sound-toggle');
+  button.setAttribute('aria-pressed', String(enabled));
+  button.setAttribute('aria-label', enabled ? '効果音をオフにする' : '効果音をオンにする');
+  button.innerHTML = `<img class="icon" src="assets/icons/${enabled ? 'volume-2' : 'volume-x'}.svg" alt=""><span>${enabled ? '音あり' : '音なし'}</span>`;
+}
+$('#sound-toggle').onclick = () => {
+  effects.setEnabled(!effects.enabled); put('zuzu_sound', effects.enabled ? 'on' : 'off');
+  updateSoundButton(); if (effects.enabled) effects.play('choose');
+};
+updateSoundButton();
+function playEffect(name) { if (!$('#omikuji').hidden) effects.play(name); }
+const waitForRitual = ms => new Promise(resolve => setTimeout(resolve, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+function ritualStep(step) {
+  const names = ['choose','shake','open'];
+  $$('.fortune-progress li').forEach(li => {
+    if (li.dataset.step === step) li.setAttribute('aria-current','step'); else li.removeAttribute('aria-current');
+    li.classList.toggle('done', names.indexOf(li.dataset.step) < names.indexOf(step));
+  });
+}
+$$('.fortune-choice').forEach(button => { button.onclick = () => {
+  if (!ritual.choose(button.dataset.box)) return;
+  $$('.fortune-choice').forEach(choice => { choice.setAttribute('aria-pressed', String(choice === button)); });
+  $('#fortune-status').textContent = `${button.querySelector('.box-name').textContent}を選びました。`;
+  $('#draw-fortune').disabled = false; playEffect('choose');
+}; });
 function showFortune(fortune) {
   currentFortune = fortune;
+  $('#fortune-stage').hidden = true; $('#fortune-result-wrap').hidden = false;
   $('#fortune-placeholder').hidden = true; $('#fortune-paper').hidden = false; $('#fortune-actions').hidden = false;
   $('#fortune-paper').style.setProperty('--fortune-color', fortune.color);
   $('#fortune-number').textContent = `二〇二七年　第${fortune.number}番`;
   $('#fortune-name').textContent = fortune.name; $('#fortune-title').textContent = fortune.title; $('#fortune-poem').textContent = fortune.message;
   const dl = $('#fortune-details'); dl.replaceChildren();
   fortune.details.forEach(([label, text]) => { const row = document.createElement('div'); row.className = 'fortune-detail'; const dt = document.createElement('dt'); dt.textContent = label; const dd = document.createElement('dd'); dd.textContent = text; row.append(dt, dd); dl.append(row); });
-  const focus = $('#focus-blessing'); focus.replaceChildren(); const title = document.createElement('h4'); title.textContent = `作業のお告げ · ${fortune.focusTitle}`; const message = document.createElement('p'); message.textContent = fortune.focus; const item = document.createElement('p'); item.textContent = `吉を招くもの：${fortune.furniture} ／ ${fortune.luckyColor}`; focus.append(title, message, item);
+  const focus = $('#focus-blessing'); focus.replaceChildren(); const title = document.createElement('h4'); title.textContent = `作業運 · ${fortune.focusTitle}`; const message = document.createElement('p'); message.textContent = fortune.focus; const item = document.createElement('p'); item.textContent = `縁起物：${fortune.furniture} ／ 吉色：${fortune.luckyColor}`; focus.append(title, message, item);
 }
 $('#draw-fortune').onclick = async () => {
-  if (fortuneBusy) return;
-  fortuneBusy = true; const button = $('#draw-fortune'); button.disabled = true; button.textContent = '引いています…'; $('#fortune-box').classList.add('shaking');
-  try {
-    await new Promise(resolve => setTimeout(resolve, matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 950));
-    const fortune = pickFortune(); showFortune(fortune); put(FORTUNE_KEY, fortune.name);
-    if (innerWidth < 600) $('#fortune-paper').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    toast(`おみくじは「${fortune.name}」でした。`);
-  } finally { fortuneBusy = false; button.disabled = false; button.textContent = 'もう一度'; $('#fortune-box').classList.remove('shaking'); }
+  if (!ritual.draw()) return;
+  const stage = $('#fortune-stage'), button = $('#draw-fortune');
+  button.disabled = true; button.hidden = true;
+  $('#fortune-choices').hidden = true; $('#fortune-drawing').hidden = false;
+  stage.dataset.phase = ritual.phase; ritualStep('shake');
+  $('#fortune-status').textContent = '筒を振っています…';
+  $('#fortune-box').classList.add('shaking'); playEffect('shake');
+  await waitForRitual(1400); playEffect('shake');
+  await waitForRitual(1400);
+  $('#fortune-box').classList.remove('shaking');
+  $('#fortune-stick-number').textContent = ritual.result.number;
+  $('#fortune-box').classList.add('stick-out');
+  $('#fortune-status').textContent = '一本、出ました。'; playEffect('slip');
+  await waitForRitual(850);
+  ritual.settle(); stage.dataset.phase = ritual.phase; ritualStep('open');
+  $('#open-fortune').hidden = false;
+  $('#fortune-status').textContent = '紙を開いてお確かめください。';
+  if (!$('#omikuji').hidden) $('#open-fortune').focus({ preventScroll: true });
 };
-const previousFortune = fortunes.find(f => f.name === stored(FORTUNE_KEY));
-if (previousFortune) { showFortune(previousFortune); $('#draw-fortune').textContent = 'もう一度'; }
+$('#open-fortune').onclick = async () => {
+  if (!ritual.open()) return;
+  $('#open-fortune').disabled = true; $('#fortune-stage').dataset.phase = ritual.phase;
+  $('#fortune-status').textContent = '開いています…'; playEffect('open');
+  await waitForRitual(650);
+  ritual.finish(); showFortune(ritual.result);
+  document.querySelector('.fortune-drawn-note').textContent = `今回のおみくじ：${ritual.result.name}`;
+  $('#fortune-paper').classList.add('unfolding');
+  if (!$('#omikuji').hidden) {
+    $('#fortune-paper').setAttribute('tabindex','-1'); $('#fortune-paper').focus({ preventScroll:true });
+    $('#fortune-result-wrap').scrollIntoView({ behavior: 'smooth', block:'start' });
+  }
+};
 $('#share-fortune').onclick = () => {
   if (!currentFortune) return;
   const text = `ずずノ神社のおみくじは「${currentFortune.name}」でした。\n${currentFortune.title}\n#ずずおみくじ #GOGH`;
@@ -278,10 +329,10 @@ async function fortuneCanvas(fortune) {
   }
   y += 12;
   c.fillStyle = '#f0efe3'; c.fillRect(75, y - 10, 850, 260);
-  c.fillStyle = '#66705a'; c.font = `600 28px ${serif}`; c.fillText(`作業のお告げ · ${fortune.focusTitle}`, 105, y + 35);
+  c.fillStyle = '#66705a'; c.font = `600 28px ${serif}`; c.fillText(`作業運 · ${fortune.focusTitle}`, 105, y + 35);
   c.fillStyle = '#463e33'; c.font = `25px ${serif}`; let bottom = wrappedText(c, fortune.focus, 105, y + 88, 790, 40);
-  c.font = `23px ${serif}`; bottom = wrappedText(c, `吉を招くもの：${fortune.furniture} ／ ${fortune.luckyColor}`, 105, bottom + 13, 790, 38);
-  c.textAlign = 'center'; c.fillStyle = '#9c8d74'; c.font = `22px ${serif}`; c.fillText('よき日も、そうでない日も、あなたのペースで。', 500, 2080); c.font = `20px ${serif}`; c.fillText('二〇二七年 · ずずノ神社', 500, 2125);
+  c.font = `23px ${serif}`; bottom = wrappedText(c, `縁起物：${fortune.furniture} ／ 吉色：${fortune.luckyColor}`, 105, bottom + 13, 790, 38);
+  c.textAlign = 'center'; c.fillStyle = '#9c8d74'; c.font = `22px ${serif}`; c.fillText('GOGH 非公式ファンサイト', 500, 2080); c.font = `20px ${serif}`; c.fillText('二〇二七年 · ずずノ神社', 500, 2125);
   return out;
 }
 $('#download-fortune').onclick = async () => {
@@ -291,6 +342,8 @@ $('#download-fortune').onclick = async () => {
 function navigate() {
   finishStroke();
   const name = location.hash.slice(1), id = ['home','draw','gallery','omikuji'].includes(name) ? name : 'home';
+  document.body.dataset.screen = id;
+  if (id !== 'omikuji') effects.stop();
   $$('.screen').forEach(section => { section.hidden = section.id !== id; section.classList.toggle('active', section.id === id); });
   $$('[data-nav]').forEach(a => { if (a.dataset.nav === id) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   if (id === 'gallery') loadGallery();
