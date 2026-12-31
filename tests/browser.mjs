@@ -18,8 +18,8 @@ const fixture = [
 ];
 const firebaseStub = `let items = ${JSON.stringify(fixture)}; export async function listEmas(){ if(localStorage.getItem('test-list-fail')) throw Error('test offline'); return items; } export async function saveEma(payload){ if(localStorage.getItem('test-save-fail')) throw Error('test permission denied'); const record={...payload,id:'new',createdAt:{seconds:1798761600}}; window.__savedEma=record; items=[record,...items]; return record; }`;
 await page.route('**/firebase.mjs', route => route.fulfill({ contentType: 'text/javascript', body: firebaseStub }));
-await page.goto(base); await page.locator('.hero h1').waitFor(); await page.screenshot({ path: 'test-results/home-desktop.png', fullPage: true });
-await page.getByRole('link', { name: '絵馬に願いを書く' }).click();
+await page.goto(base); await page.locator('#home-title').waitFor({ state: 'attached' }); await page.screenshot({ path: 'test-results/home-desktop.png', fullPage: true });
+await page.locator('#home a[href="#draw"]').click();
 await page.locator('#strokes-canvas').click({ position: { x: 220, y: 220 } });
 await page.waitForTimeout(450);
 assert.equal(await page.locator('#undo').isDisabled(), false, 'one-tap stroke is undoable');
@@ -56,7 +56,7 @@ await page.screenshot({ path: 'test-results/gallery-desktop.png', fullPage: true
 await page.evaluate(() => localStorage.setItem('test-list-fail', '1'));
 await page.locator('#refresh-gallery').click(); await page.getByText(/絵馬を読み込めませんでした/).waitFor();
 await page.evaluate(() => localStorage.removeItem('test-list-fail'));
-await page.locator('#refresh-gallery').click(); await page.getByText(/3枚の願い/).waitFor();
+await page.locator('#refresh-gallery').click(); await page.getByText(/3枚/).waitFor();
 await page.getByRole('link', { name: 'おみくじ', exact: true }).click();
 await page.locator('#draw-fortune').click(); await page.locator('#fortune-paper:visible').waitFor();
 assert.equal(await page.locator('.fortune-detail').count(), 10);

@@ -38,14 +38,14 @@ function renderDrawing() {
   frame = requestAnimationFrame(() => {
     frame = null; paintAll(ctx, [...strokes, ...(currentStroke ? [currentStroke] : [])]);
     $('#undo').disabled = !strokes.length; $('#redo').disabled = !redoStack.length;
-    $('#stage-note').textContent = strokes.length || currentStroke ? 'いい感じ。そのまま、あなたらしく。' : '絵馬の上に、自由に描いてみよう';
+    $('#stage-note').textContent = strokes.length || currentStroke ? '描画中' : '絵馬のお絵描き欄';
   });
 }
 let draftTimer;
 function persistDraft() {
   clearTimeout(draftTimer);
   const ok = put(DRAFT_KEY, JSON.stringify({ strokes, authorName: $('#author-name').value }));
-  $('#draft-status').textContent = ok ? '✓ 下書きをこのブラウザに保存しました' : '下書きを保存できません。画像を保存しておいてください。';
+  $('#draft-status').textContent = ok ? '✓ 下書き保存済み' : '下書きを保存できません。画像を保存しておいてください。';
 }
 function changeDrawing() { renderDrawing(); clearTimeout(draftTimer); draftTimer = setTimeout(persistDraft, 350); }
 try {
@@ -53,7 +53,7 @@ try {
   if (draft && Array.isArray(draft.strokes)) {
     strokes = draft.strokes.filter(s => ['pen','eraser','text'].includes(s.type) && Array.isArray(s.points));
     $('#author-name').value = String(draft.authorName || '').slice(0, 30);
-    if (strokes.length) $('#draft-status').textContent = '✓ 前回の下書きを復元しました';
+    if (strokes.length) $('#draft-status').textContent = '✓ 下書きを復元しました';
   }
 } catch { /* A malformed draft must not block the app. */ }
 $('#author-name').addEventListener('input', () => { clearTimeout(draftTimer); draftTimer = setTimeout(persistDraft, 350); });
@@ -143,7 +143,7 @@ async function downloadCanvas(target, name) {
 }
 $('#download-ema').onclick = async () => {
   finishStroke();
-  try { const out = document.createElement('canvas'); out.width = WIDTH; out.height = HEIGHT; await composite(out, strokes); await downloadCanvas(out, `ずずノ神社-${SEASON_YEAR}-絵馬.png`); toast('画像を保存しました。SNSにも添付できます。'); } catch { toast('画像を保存できませんでした。時間をおいて、もう一度お試しください。', true); }
+  try { const out = document.createElement('canvas'); out.width = WIDTH; out.height = HEIGHT; await composite(out, strokes); await downloadCanvas(out, `ずずノ神社-${SEASON_YEAR}-絵馬.png`); toast('保存しました。'); } catch { toast('画像を保存できませんでした。時間をおいて、もう一度お試しください。', true); }
 };
 let saving = false;
 $('#save-ema').onclick = async () => {
@@ -153,16 +153,16 @@ $('#save-ema').onclick = async () => {
   const drawing = compactStrokes(strokes);
   const payload = { strokes: drawing, authorName: $('#author-name').value.trim().slice(0, 30), ownerId, seasonYear: SEASON_YEAR, schemaVersion: 2, xText: `ずずノ神社で絵馬を書きました。 #ズズ絵馬` };
   if (new TextEncoder().encode(JSON.stringify(payload)).length > 850000) { toast('絵馬のデータが大きくなりました。「画像を保存」で残してください。', true); return; }
-  saving = true; const button = $('#save-ema'); button.disabled = true; button.textContent = '奉納しています…';
+  saving = true; const button = $('#save-ema'); button.disabled = true; button.textContent = '奉納中…';
   try {
     await saveEma(payload);
     // Keep the draft: the successful submission must never erase work made while saving.
     persistDraft(); allItems = null; selectedYear = SEASON_YEAR; location.hash = 'gallery';
-    toast('絵馬を奉納しました。願いが、よい一年につながりますように。');
+    toast('奉納しました。');
   } catch (error) {
     console.error('ema save failed', error.code || error.message);
     toast('奉納できませんでした。下書きは残っています。「画像を保存」もご利用ください。', true); persistDraft();
-  } finally { saving = false; button.disabled = false; button.innerHTML = '絵馬を奉納する <span>↗</span>'; }
+  } finally { saving = false; button.disabled = false; button.innerHTML = '<img class="icon" src="assets/icons/upload.svg" alt="">奉納する'; }
 };
 
 let allItems = null, selectedYear = SEASON_YEAR, visibleCount = 18, galleryLoading = false, galleryVersion = 0;
@@ -187,7 +187,7 @@ function renderGallery() {
   renderYearTabs(); const grid = $('#gallery-grid'); grid.replaceChildren();
   $('#archive-note').hidden = selectedYear === SEASON_YEAR;
   const items = (allItems || []).filter(item => selectedYear === 'archive' ? yearOf(item, SEASON_YEAR - 1) < SEASON_YEAR : yearOf(item, SEASON_YEAR - 1) === selectedYear);
-  $('#gallery-status').textContent = !allItems ? (galleryLoading ? '願いを読み込んでいます…' : '絵馬を読み込むには「更新」を押してください。') : items.length ? `${items.length}枚の願いが奉納されています。絵馬をタップすると大きく見られます。` : selectedYear === SEASON_YEAR ? '今年の最初の願いを、あなたの絵馬から。' : 'この年の絵馬は、まだありません。ほかの年もご覧ください。';
+  $('#gallery-status').textContent = !allItems ? (galleryLoading ? '願いを読み込んでいます…' : '絵馬を読み込むには「更新」を押してください。') : items.length ? `${items.length}枚` : selectedYear === SEASON_YEAR ? 'まだ絵馬がありません。' : 'この年の絵馬はありません。';
   items.slice(0, visibleCount).forEach(item => {
     const card = document.createElement('article'); card.className = 'gallery-card';
     const button = document.createElement('button'); button.setAttribute('aria-label', `${item.authorName || '匿名'}さんの絵馬を大きく見る`);
@@ -228,16 +228,16 @@ function showFortune(fortune) {
 }
 $('#draw-fortune').onclick = async () => {
   if (fortuneBusy) return;
-  fortuneBusy = true; const button = $('#draw-fortune'); button.disabled = true; button.textContent = '心をしずめて…'; $('#fortune-box').classList.add('shaking');
+  fortuneBusy = true; const button = $('#draw-fortune'); button.disabled = true; button.textContent = '引いています…'; $('#fortune-box').classList.add('shaking');
   try {
     await new Promise(resolve => setTimeout(resolve, matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 950));
     const fortune = pickFortune(); showFortune(fortune); put(FORTUNE_KEY, fortune.name);
     if (innerWidth < 600) $('#fortune-paper').scrollIntoView({ behavior: 'smooth', block: 'start' });
     toast(`おみくじは「${fortune.name}」でした。`);
-  } finally { fortuneBusy = false; button.disabled = false; button.innerHTML = 'もう一度引く <span>↓</span>'; $('#fortune-box').classList.remove('shaking'); }
+  } finally { fortuneBusy = false; button.disabled = false; button.textContent = 'もう一度'; $('#fortune-box').classList.remove('shaking'); }
 };
 const previousFortune = fortunes.find(f => f.name === stored(FORTUNE_KEY));
-if (previousFortune) { showFortune(previousFortune); $('#draw-fortune').innerHTML = 'もう一度引く <span>↓</span>'; }
+if (previousFortune) { showFortune(previousFortune); $('#draw-fortune').textContent = 'もう一度'; }
 $('#share-fortune').onclick = () => {
   if (!currentFortune) return;
   const text = `ずずノ神社のおみくじは「${currentFortune.name}」でした。\n${currentFortune.title}\n#ずずおみくじ #GOGH`;
@@ -286,7 +286,7 @@ async function fortuneCanvas(fortune) {
 }
 $('#download-fortune').onclick = async () => {
   if (!currentFortune) return;
-  try { await downloadCanvas(await fortuneCanvas(currentFortune), `ずずおみくじ-${SEASON_YEAR}-${currentFortune.name}.png`); toast('おみくじの画像を保存しました。'); } catch { toast('画像を保存できませんでした。もう一度お試しください。', true); }
+  try { await downloadCanvas(await fortuneCanvas(currentFortune), `ずずおみくじ-${SEASON_YEAR}-${currentFortune.name}.png`); toast('保存しました。'); } catch { toast('画像を保存できませんでした。もう一度お試しください。', true); }
 };
 function navigate() {
   finishStroke();
