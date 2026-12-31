@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;900&display=swap');
-:root { --ink:#343434; --muted:#888; --red:#b43d37; --line:#ecebe7; --paper:#fffefa; --serif:'Noto Serif JP','Yu Mincho',serif; }
+:root { --ink:#343434; --muted:#888; --red:#b43d37; --line:#ecebe7; --paper:#fbf8f2; --serif:'Noto Serif JP','Yu Mincho',serif; }
 * { box-sizing:border-box; }
 html { scroll-padding-top:20px; }
 body { margin:0; background:var(--paper); color:var(--ink); font:14px/1.6 -apple-system,BlinkMacSystemFont,'Noto Sans CJK JP','Yu Gothic',sans-serif; }
@@ -24,12 +24,28 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .year { color:var(--muted); font-size:12px; }
 body:has(#home.active) .site-header nav { visibility:hidden; }
 main { max-width:1120px; margin:auto; padding:0 32px; min-height:calc(100dvh - 150px); }
-#home.active { min-height:calc(100dvh - 150px); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px 0 70px; gap:48px; }
-.home-shrine { display:block; width:156px; height:156px; }
-.home-menu { display:flex; justify-content:center; gap:36px; }
-.home-menu a { width:150px; min-height:148px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; border-radius:14px; font-size:15px; }
-.home-menu img { width:70px; height:70px; }
-.home-menu a:hover { background:#f6f3ed; }
+#home.active { min-height:calc(100dvh - 150px); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:25px 0 48px; gap:32px; }
+.home-intro { display:flex; flex-direction:column; align-items:center; gap:12px; }
+.home-shrine { display:block; width:174px; height:156px; object-fit:contain; }
+.home-heading { display:flex; align-items:center; gap:13px; }
+.season-label { color:#a88262; font-size:11px; padding-right:13px; border-right:1px solid #d9cbbc; letter-spacing:.12em; }
+.home-heading h1 { margin:0; font:600 22px/1.6 var(--serif); letter-spacing:.22em; }
+.home-menu { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; width:100%; max-width:810px; }
+.home-menu a { display:flex; flex-direction:column; align-items:center; position:relative; padding:25px 18px 22px; gap:17px; border:1px solid #e6dfd4; border-radius:12px; background:#fffefb; transition:background .18s,border-color .18s,transform .18s; }
+.home-menu a:hover { background:#fff; border-color:#c5aa8e; transform:translateY(-3px); }
+.menu-art { display:flex; align-items:center; justify-content:center; position:relative; width:160px; height:137px; }
+.menu-art>img { display:block; width:128px; height:128px; object-fit:contain; }
+.menu-copy { display:flex; flex-direction:column; align-items:center; gap:7px; }
+.menu-title { font-size:17px; font-weight:600; letter-spacing:.04em; }
+.menu-caption { font-size:11px; color:#968677; }
+.menu-arrow { position:absolute; right:17px; bottom:24px; font-size:15px; color:#b2a08c; }
+.ema-visual .ema-message { position:absolute; top:75px; left:67px; color:#5c4838; font:600 23px/1 var(--serif); }
+.ema-visual .mini-pen { position:absolute; right:3px; bottom:7px; width:33px; height:33px; padding:6px; border-radius:50%; background:#fffefb; box-shadow:0 1px 3px #8b6d3822; }
+.ema-rack::before { content:''; position:absolute; left:2px; right:2px; top:34px; height:3px; border-radius:100%; background:#c4ad8a; }
+.ema-rack>img { position:absolute; width:73px; height:100px; top:20px; }
+.ema-rack>img:nth-child(1) { left:-2px; transform:rotate(-9deg); }
+.ema-rack>img:nth-child(2) { left:44px; top:31px; z-index:1; }
+.ema-rack>img:nth-child(3) { right:-2px; transform:rotate(9deg); }
 .page-heading { display:flex; justify-content:space-between; align-items:center; padding:22px 0; }
 .page-heading h1 { font-size:23px; margin:0; font-weight:600; }
 .button { display:inline-flex; gap:10px; align-items:center; justify-content:center; min-height:44px; padding:10px 21px; border:1px solid var(--line); border-radius:7px; background:white; font-size:13px; }
@@ -120,8 +136,10 @@ dialog canvas { display:block; width:100%; height:auto; background:#f6f5ef; marg
  .brand { font-size:16px; gap:8px; }
  .brand img { width:26px; height:26px; }
  .year { font-size:10px; }
- .home-menu { gap:14px; }
- .home-menu a { width:125px; }
+ .home-menu { gap:12px; }
+ .home-menu a { padding-left:10px; padding-right:10px; }
+ .menu-title { font-size:15px; }
+ .menu-arrow { right:12px; }
  .gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
  .editor-bottom { justify-content:center; }
  .fortune-layout { grid-template-columns:200px minmax(0,1fr); gap:25px; }
@@ -132,11 +150,26 @@ dialog canvas { display:block; width:100%; height:auto; background:#f6f5ef; marg
  .site-header { padding:10px 16px; min-height:64px; gap:6px; }
  .site-header nav a { width:32px; }
  .site-header nav .icon { width:19px; height:19px; }
- #home.active { min-height:calc(100dvh - 125px); gap:40px; padding:24px 0 65px; }
- .home-shrine { width:128px; height:128px; }
- .home-menu { gap:4px; width:100%; }
- .home-menu a { width:calc(100% / 3); max-width:120px; min-height:120px; gap:18px; font-size:13px; }
- .home-menu img { width:56px; height:56px; }
+ #home.active { min-height:calc(100dvh - 125px); gap:24px; padding:10px 0 28px; }
+ .home-intro { gap:9px; }
+ .home-shrine { width:153px; height:136px; }
+ .home-heading h1 { font-size:20px; }
+ .season-label { font-size:10px; }
+ .home-menu { grid-template-columns:1fr; gap:10px; max-width:390px; }
+ .home-menu a { min-height:108px; padding:10px 20px 10px 13px; flex-direction:row; gap:16px; border-radius:10px; }
+ .menu-art { flex-shrink:0; width:93px; height:85px; }
+ .menu-art>img { width:84px; height:84px; }
+ .menu-copy { align-items:flex-start; gap:6px; }
+ .menu-title { font-size:16px; }
+ .menu-caption { font-size:10px; }
+ .menu-arrow { right:17px; bottom:auto; top:calc(50% - 12px); font-size:17px; }
+ .ema-visual .ema-message { top:48px; left:36px; font-size:18px; }
+ .ema-visual .mini-pen { width:26px; height:26px; bottom:0; right:1px; padding:5px; }
+ .ema-rack::before { top:19px; }
+ .ema-rack>img { width:47px; height:68px; top:10px; }
+ .ema-rack>img:nth-child(1) { left:-3px; }
+ .ema-rack>img:nth-child(2) { left:24px; top:17px; }
+ .ema-rack>img:nth-child(3) { right:-3px; }
  .page-heading { padding:17px 2px; }
  .page-heading h1 { font-size:21px; }
  .editor-toolbar { padding:7px; gap:4px; }

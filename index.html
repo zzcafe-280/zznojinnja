@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5ef">
+  <meta name="theme-color" content="#fbf8f2">
   <meta name="description" content="ずずノ神社で、ひと息ついて初詣。絵馬に願いを込めて、おみくじで今日の作業の小さなきっかけを。2027年も、あなたのペースで。">
   <title>ずずノ神社｜2027年の初詣</title>
   <link rel="stylesheet" href="styles.css">
@@ -12,7 +12,7 @@
 <body>
   <a class="skip" href="#main">本文へ</a>
   <header class="site-header">
-    <a href="#home" class="brand" aria-label="ずずノ神社 ホーム"><img src="assets/shrine.svg" alt="" width="30" height="30"><span>ずずノ神社</span></a>
+    <a href="#home" class="brand" aria-label="ずずノ神社 ホーム"><img src="assets/shrine-illustration.png" alt="" width="30" height="30"><span>ずずノ神社</span></a>
     <nav aria-label="メインメニュー">
       <a href="#draw" data-nav="draw" aria-label="絵馬を書く" title="絵馬を書く"><img class="icon" src="assets/icons/pencil.svg" alt=""></a>
       <a href="#gallery" data-nav="gallery" aria-label="みんなの絵馬" title="みんなの絵馬"><img class="icon" src="assets/icons/images.svg" alt=""></a>
@@ -22,12 +22,23 @@
   </header>
   <main id="main">
     <section id="home" class="screen active" aria-labelledby="home-title">
-      <h1 id="home-title" class="sr-only">ずずノ神社 2027</h1>
-      <img class="home-shrine" src="assets/shrine.svg" alt="" width="160" height="160">
+      <div class="home-intro">
+        <img class="home-shrine" src="assets/shrine-illustration.png" alt="" width="180" height="180">
+        <div class="home-heading"><span class="season-label">2027</span><h1 id="home-title">初詣</h1></div>
+      </div>
       <div class="home-menu">
-        <a href="#draw"><img src="assets/palette.svg" alt="" width="72" height="72"><span>絵馬を書く</span></a>
-        <a href="#gallery"><img src="assets/pictures.svg" alt="" width="72" height="72"><span>絵馬を見る</span></a>
-        <a href="#omikuji"><img src="assets/fortune.svg" alt="" width="72" height="72"><span>おみくじ</span></a>
+        <a href="#draw" class="menu-ema">
+          <span class="menu-art ema-visual" aria-hidden="true"><img src="assets/ema-illustration.png" alt="" width="140" height="140"><span class="ema-message">願</span><img class="mini-pen" src="assets/icons/pencil.svg" alt=""></span>
+          <span class="menu-copy"><span class="menu-title">絵馬を書く</span><span class="menu-caption">願いごとを、ひとつ。</span></span><span class="menu-arrow" aria-hidden="true">→</span>
+        </a>
+        <a href="#gallery" class="menu-gallery">
+          <span class="menu-art ema-rack" aria-hidden="true"><img src="assets/ema-illustration.png" alt="" width="82" height="82"><img src="assets/ema-illustration.png" alt="" width="82" height="82"><img src="assets/ema-illustration.png" alt="" width="82" height="82"></span>
+          <span class="menu-copy"><span class="menu-title">みんなの絵馬</span><span class="menu-caption">去年の絵馬も、こちら。</span></span><span class="menu-arrow" aria-hidden="true">→</span>
+        </a>
+        <a href="#omikuji" class="menu-omikuji">
+          <span class="menu-art" aria-hidden="true"><img src="assets/omikuji-illustration.png" alt="" width="140" height="140"></span>
+          <span class="menu-copy"><span class="menu-title">おみくじを引く</span><span class="menu-caption">今日の運だめし。</span></span><span class="menu-arrow" aria-hidden="true">→</span>
+        </a>
       </div>
     </section>
 
@@ -55,11 +66,11 @@
 
     <section id="omikuji" class="screen" aria-labelledby="omikuji-title" hidden>
       <div class="page-heading"><h1 id="omikuji-title">おみくじ</h1><a class="icon-button" href="#home" aria-label="ホームへ" title="ホームへ"><img class="icon" src="assets/icons/house.svg" alt=""></a></div>
-      <div class="fortune-layout"><div class="fortune-intro"><div id="fortune-box" class="fortune-box" aria-hidden="true"><img src="assets/fortune.svg" alt="" width="160" height="160"></div><button id="draw-fortune" class="button primary">引く</button></div>
+      <div class="fortune-layout"><div class="fortune-intro"><div id="fortune-box" class="fortune-box" aria-hidden="true"><img src="assets/omikuji-illustration.png" alt="" width="160" height="160"></div><button id="draw-fortune" class="button primary">おみくじを引く</button></div>
       <div class="fortune-result-wrap"><div id="fortune-placeholder" class="fortune-placeholder" aria-hidden="true"><img src="assets/icons/scroll-text.svg" alt="" width="64" height="64"></div><article id="fortune-paper" class="fortune-paper" hidden aria-label="おみくじの結果"><div class="paper-inner"><div class="paper-top"><span>ずずノ神社</span><span>令和九年 初詣</span></div><p id="fortune-number" class="fortune-number"></p><p class="fortune-label">御神籤</p><h2 id="fortune-name"></h2><h3 id="fortune-title"></h3><p id="fortune-poem" class="fortune-poem"></p><div class="fortune-divider">❖</div><dl id="fortune-details" class="fortune-details"></dl><div id="focus-blessing" class="focus-blessing"></div><p class="paper-bottom">二〇二七年 · ずずノ神社</p></div></article><div id="fortune-actions" class="fortune-actions" hidden><button id="download-fortune" class="button secondary" aria-label="おみくじを画像で保存"><img class="icon" src="assets/icons/download.svg" alt="">保存</button><button id="share-fortune" class="button secondary"><img class="icon" src="assets/icons/external-link.svg" alt="">Xで共有</button></div></div></div>
     </section>
   </main>
-  <footer class="site-footer"><small>非公式ファンサイト</small><details class="credits"><summary>素材</summary><div class="credits-content"><p>イラスト：<a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener noreferrer">Twemoji</a> © Twitter, Inc. and other contributors / <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>（画像の変更なし）</p><p>アイコン：<a href="https://lucide.dev/" target="_blank" rel="noopener noreferrer">Lucide</a> / <a href="assets/LUCIDE-LICENSE.txt">ISC License</a></p><a href="assets/CREDITS.md">出典一覧</a></div></details></footer>
+  <footer class="site-footer"><small>GOGH 非公式ファンサイト</small><details class="credits"><summary>素材</summary><div class="credits-content"><p>イラスト：<a href="https://www.irasutoya.com/" target="_blank" rel="noopener noreferrer">いらすとや</a>（みふねたかし） / <a href="https://www.irasutoya.com/p/terms.html" target="_blank" rel="noopener noreferrer">利用規約</a></p><p>アイコン：<a href="https://lucide.dev/" target="_blank" rel="noopener noreferrer">Lucide</a> / <a href="assets/LUCIDE-LICENSE.txt">ISC License</a></p><a href="assets/CREDITS.md">出典一覧</a></div></details></footer>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <dialog id="ema-dialog"><button id="close-ema-dialog" class="dialog-close" aria-label="閉じる"><img class="icon" src="assets/icons/x.svg" alt=""></button><h2 id="ema-dialog-title">奉納された絵馬</h2><canvas id="ema-preview" width="1640" height="1040"></canvas><button id="download-gallery-ema" class="button secondary" aria-label="この絵馬を画像で保存"><img class="icon" src="assets/icons/download.svg" alt="">保存</button></dialog>
   <noscript><p class="noscript">絵馬やおみくじを楽しむには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
