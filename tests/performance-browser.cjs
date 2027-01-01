@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
   try {
     const slow = await browser.newPage();
     let release; const gate = new Promise(resolve => { release = resolve; });
-    await slow.route('**/app.mjs', async route => { await gate; await route.fulfill({contentType:'text/javascript',body:''}); });
+    await slow.route('**/app.mjs*', async route => { await gate; await route.fulfill({contentType:'text/javascript',body:''}); });
     await slow.goto('http://127.0.0.1:3000/', {waitUntil:'commit'});
     await slow.locator('#home a[href="#draw"]').click();
     assert.equal(await slow.locator('#draw').isVisible(), true, 'navigate before main module downloads');

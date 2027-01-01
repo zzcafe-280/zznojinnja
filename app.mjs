@@ -1,9 +1,9 @@
-import { WIDTH, HEIGHT, paintStroke, compactStrokes, yearOf, galleryYears } from './core.mjs';
-import { SEASON_YEAR, SITE_URL } from './config.mjs';
-import { listEmas, saveEma } from './firebase.mjs';
-import { OmikujiDraw } from './omikuji.mjs';
-import { Effects } from './effects.mjs';
-import './shop.mjs';
+import { WIDTH, HEIGHT, paintStroke, compactStrokes, yearOf, galleryYears } from './core.mjs?v=20270101-gallery-cache4';
+import { SEASON_YEAR, SITE_URL } from './config.mjs?v=20270101-gallery-cache4';
+import { listEmas, saveEma } from './firebase.mjs?v=20270101-gallery-cache4';
+import { OmikujiDraw } from './omikuji.mjs?v=20270101-gallery-cache4';
+import { Effects } from './effects.mjs?v=20270101-gallery-cache4';
+import './shop.mjs?v=20270101-gallery-cache4';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -159,7 +159,7 @@ $('#save-ema').onclick = async () => {
   try {
     await saveEma(payload);
     // Keep the draft: the successful submission must never erase work made while saving.
-    persistDraft(); allItems = null; selectedYear = SEASON_YEAR; location.hash = 'gallery';
+    persistDraft(); galleryLoadedAt = 0; if (galleryLoading) galleryRefreshQueued = true; selectedYear = SEASON_YEAR; location.hash = 'gallery';
     toast('奉納しました。');
   } catch (error) {
     console.error('ema save failed', error.code || error.message);
@@ -170,7 +170,7 @@ $('#save-ema').onclick = async () => {
 let allItems = null, selectedYear = 'archive', visibleCount = 18, galleryLoading = false, galleryVersion = 0;
 const galleryCards = new Map();
 const yieldToInput = () => new Promise(resolve => setTimeout(resolve, 0));
-let selectedEma = null;
+let selectedEma = null, galleryRefreshQueued = false, galleryLoadedAt = 0;
 function renderYearTabs() {
   const tabs = $('#year-tabs'); tabs.replaceChildren();
   const choices = ['archive', ...galleryYears(allItems || [], SEASON_YEAR)];
@@ -250,18 +250,21 @@ function renderGallery() {
   $('#more-gallery').hidden = items.length <= visibleCount;
 }
 async function loadGallery(force = false) {
-  if (galleryLoading) { renderGallery(); return; }
-  if (allItems && !force) { renderGallery(); return; }
+  if (galleryLoading) { if (force) galleryRefreshQueued = true; renderGallery(); return; }
   if (force) galleryCards.clear();
   galleryLoading = true; $('#refresh-gallery').disabled = true; renderGallery();
-  const receive = async items => {
-    allItems = items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  const known = new Map((allItems || []).map(item => [item.id || item, item]));
+  const receive = async (items, complete = false) => {
+    for (const item of items) known.set(item.id || item, item);
+    // Keep already visible wishes while refreshing; the complete result remains authoritative.
+    allItems = (complete ? items : [...known.values()]).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
     if (document.body.dataset.screen === 'gallery') renderGallery();
     await yieldToInput();
   };
   let failure;
   try {
-    await receive(await listEmas({ onPage: receive }));
+    await receive(await listEmas({ onPage: receive }), true);
+    galleryLoadedAt = Date.now();
   } catch (error) {
     failure = error;
     console.error('gallery load failed', error.code || error.message);
@@ -269,9 +272,17 @@ async function loadGallery(force = false) {
     galleryLoading = false; $('#refresh-gallery').disabled = false;
     if (document.body.dataset.screen === 'gallery') renderGallery();
     if (failure) $('#gallery-status').textContent = '絵馬を読み込めませんでした。表示できた絵馬は残しています。「更新」で再試行できます。';
+    if (galleryRefreshQueued) {
+      galleryRefreshQueued = false;
+      galleryLoadedAt = 0;
+      if (document.body.dataset.screen === 'gallery') void loadGallery(true);
+    }
   }
 }
 $('#refresh-gallery').onclick = () => loadGallery(true);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && document.body.dataset.screen === 'gallery' && Date.now() - galleryLoadedAt > 30000) void loadGallery();
+});
 $('#more-gallery').onclick = () => { visibleCount += 18; renderGallery(); };
 
 const ritual = new OmikujiDraw();

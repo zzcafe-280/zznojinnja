@@ -18,7 +18,7 @@ const fixture = [
   { id: 'older', seasonYear: 2025, authorName: '<img src=x onerror=alert(1)>', strokes: [] }
 ];
 const firebaseStub = `let items = ${JSON.stringify(fixture)}; export async function listEmas(){ if(localStorage.getItem('test-list-fail')) throw Error('test offline'); return items; } export async function saveEma(payload){ if(localStorage.getItem('test-save-fail')) throw Error('test permission denied'); const record={...payload,id:'new',createdAt:{seconds:1798761600}}; window.__savedEma=record; items=[record,...items]; return record; }`;
-await page.route('**/firebase.mjs', route => route.fulfill({ contentType: 'text/javascript', body: firebaseStub }));
+await page.route('**/firebase.mjs*', route => route.fulfill({ contentType: 'text/javascript', body: firebaseStub }));
 await page.goto(base); await page.locator('#home-title').waitFor({ state: 'attached' }); await page.screenshot({ path: 'test-results/home-desktop.png', fullPage: true });
 await page.locator('#home a[href="#gallery"]').click();
 await page.getByText('去年の願い', { exact: true }).waitFor();
@@ -141,7 +141,7 @@ await page.goto(base); await page.screenshot({ path: 'test-results/home-mobile.p
 assert.deepEqual(errors, [], 'no uncaught browser errors');
 const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 const touchPage = await touchContext.newPage();
-await touchPage.route('**/firebase.mjs', route => route.fulfill({contentType:'text/javascript',body:firebaseStub}));
+await touchPage.route('**/firebase.mjs*', route => route.fulfill({contentType:'text/javascript',body:firebaseStub}));
 await touchPage.goto(`${base}/#draw`); await touchPage.locator('#strokes-canvas').scrollIntoViewIfNeeded();
 const touchRect = await touchPage.locator('#strokes-canvas').boundingBox();
 await touchPage.touchscreen.tap(touchRect.x + 80, touchRect.y + 100);
