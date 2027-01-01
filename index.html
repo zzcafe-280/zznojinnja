@@ -99,5 +99,31 @@
   <dialog id="ema-dialog"><button id="close-ema-dialog" class="dialog-close" aria-label="閉じる"><img class="icon" src="assets/icons/x.svg" alt=""></button><h2 id="ema-dialog-title">奉納された絵馬</h2><canvas id="ema-preview" width="1640" height="1040"></canvas><button id="download-gallery-ema" class="button secondary" aria-label="この絵馬を画像で保存"><img class="icon" src="assets/icons/download.svg" alt="">保存</button></dialog>
   <dialog id="shop-admin" class="shop-admin"><button id="close-shop-admin" class="dialog-close" aria-label="管理を閉じる">×</button><h2>授与所の管理</h2><p>画像は items/01.png、02.png… と同じ番号でGitHubに入れます。</p><p>長押しは入口を隠す仕組みです。公開内容を書き換えられるのはGitHubの編集権限がある人だけです。</p><label class="shop-token-label">授与所の入口イラスト（entrance.png）<input id="shop-cover-upload" type="file" accept="image/png"></label><p id="shop-free"></p><label class="shop-token-label">GitHub接続キー（保存しません）<input id="shop-token" type="password" autocomplete="off" placeholder="このリポジトリだけのContents書き込みキー"></label><p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">接続キーを作成</a>：対象を zznojinnja、Repository permissions の Contents を Read and write にします。</p><div id="shop-edit-list"></div><div class="admin-actions"><button id="shop-add" class="button" type="button">作品を追加</button><button id="shop-preview" class="button" type="button">下書きを見る</button><button id="shop-publish" class="button primary" type="button">全員に公開</button><button id="shop-export" class="button primary" type="button">設定を書き出す</button><label class="button">設定を読む<input id="shop-import" type="file" accept=".json,application/json" hidden></label><button id="shop-reset" class="button" type="button">下書きを戻す</button><a class="button" href="https://github.com/zzcafe-280/zznojinnja/upload/feat/shrine-renewal/items" target="_blank" rel="noopener noreferrer">GitHubを開く</a></div><p id="shop-admin-status" role="status"></p></dialog>
   <noscript><p class="noscript">絵馬やおみくじを楽しむには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+
+  <script>
+  // Navigation works even while the main module or a data source is still loading.
+  (() => {
+    const screens = ['home', 'draw', 'gallery', 'omikuji', 'shop'];
+    function show() {
+      const name = location.hash.slice(1), id = screens.includes(name) ? name : 'home';
+      document.body.dataset.screen = id;
+      document.querySelectorAll('.screen').forEach(el => {
+        el.hidden = el.id !== id; el.classList.toggle('active', el.id === id);
+      });
+      document.querySelectorAll('[data-nav]').forEach(el => {
+        if (el.dataset.nav === id) el.setAttribute('aria-current', 'page');
+        else el.removeAttribute('aria-current');
+      });
+      window.scrollTo(0, 0);
+      window.dispatchEvent(new Event('site:navigate'));
+    }
+    window.addEventListener('hashchange', show);
+    document.addEventListener('click', event => {
+      const link = event.target.closest('a[href^="#"]');
+      if (link && link.hash === location.hash) show();
+    });
+    show();
+  })();
+  </script>
 </body>
 </html>

@@ -168,6 +168,8 @@ $('#save-ema').onclick = async () => {
 };
 
 let allItems = null, selectedYear = 'archive', visibleCount = 18, galleryLoading = false, galleryVersion = 0;
+const galleryCards = new Map();
+const yieldToInput = () => new Promise(resolve => setTimeout(resolve, 0));
 let selectedEma = null;
 function renderYearTabs() {
   const tabs = $('#year-tabs'); tabs.replaceChildren();
@@ -184,35 +186,79 @@ async function openEma(item) {
 $('#close-ema-dialog').onclick = () => $('#ema-dialog').close();
 $('#ema-dialog').addEventListener('click', event => { if (event.target === $('#ema-dialog')) { const r = event.target.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) event.target.close(); } });
 $('#download-gallery-ema').onclick = async () => { try { await downloadCanvas($('#ema-preview'), `ずずノ神社-${yearOf(selectedEma, SEASON_YEAR - 1)}-絵馬.png`); } catch { toast('画像を保存できませんでした。', true); } };
+let thumbnailJob = 0;
+async function drawThumbnails(cards) {
+  const job = ++thumbnailJob;
+  await yieldToInput();
+  for (const { card, thumb, item } of cards) {
+    if (job !== thumbnailJob || document.body.dataset.screen !== 'gallery') return;
+    if (card.dataset.ready === 'true') continue;
+    if (!(await backgroundReady)) return;
+    const width = thumb.width, height = thumb.height, c = thumb.getContext('2d');
+    c.clearRect(0, 0, width, height);
+    c.drawImage(background, 0, 0, width, height);
+    const layer = document.createElement('canvas'); layer.width = width; layer.height = height;
+    const drawing = item.strokes || [], ink = layer.getContext('2d');
+    for (let i = 0; i < drawing.length; i++) {
+      paintStroke(ink, drawing[i], width, height);
+      if (i % 24 === 23) {
+        await yieldToInput();
+        if (job !== thumbnailJob || document.body.dataset.screen !== 'gallery') return;
+      }
+    }
+    c.drawImage(layer, 0, 0);
+    card.dataset.ready = 'true';
+    // Let this picture reach the screen and handle clicks before painting the next.
+    await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+  }
+}
 function renderGallery() {
-  const version = ++galleryVersion;
-  renderYearTabs(); const grid = $('#gallery-grid'); grid.replaceChildren();
+  ++galleryVersion;
+  renderYearTabs(); const grid = $('#gallery-grid');
   $('#archive-note').hidden = selectedYear === SEASON_YEAR;
   const items = (allItems || []).filter(item => selectedYear === 'archive' ? yearOf(item, SEASON_YEAR - 1) < SEASON_YEAR : yearOf(item, SEASON_YEAR - 1) === selectedYear);
-  $('#gallery-status').textContent = !allItems ? (galleryLoading ? '願いを読み込んでいます…' : '絵馬を読み込むには「更新」を押してください。') : items.length ? `${items.length}枚` : selectedYear === SEASON_YEAR ? 'まだ絵馬がありません。' : 'この年の絵馬はありません。';
-  items.slice(0, visibleCount).forEach(item => {
+  $('#gallery-status').textContent = galleryLoading ? (items.length ? `${items.length}枚 · 続きを読み込み中…` : '読み込み中…') : !allItems ? '絵馬を読み込むには「更新」を押してください。' : items.length ? `${items.length}枚` : selectedYear === SEASON_YEAR ? 'まだ絵馬がありません。' : 'この年の絵馬はありません。';
+  const cards = items.slice(0, visibleCount).map(item => {
+    const key = item.id || item;
+    if (galleryCards.has(key)) return galleryCards.get(key);
     const card = document.createElement('article'); card.className = 'gallery-card';
     const button = document.createElement('button'); button.setAttribute('aria-label', `${item.authorName || '匿名'}さんの絵馬を大きく見る`);
-    const thumb = document.createElement('canvas'); thumb.width = 720; thumb.height = Math.round(720 * HEIGHT / WIDTH); thumb.setAttribute('aria-hidden', 'true'); button.append(thumb); button.onclick = () => openEma(item);
+    const thumb = document.createElement('canvas'); thumb.width = 420; thumb.height = Math.round(420 * HEIGHT / WIDTH); thumb.setAttribute('aria-hidden', 'true'); button.append(thumb); button.onclick = () => openEma(item);
     const meta = document.createElement('div'); meta.className = 'gallery-meta'; const name = document.createElement('span'); name.textContent = item.authorName || '匿名';
     const date = document.createElement('time');
     if (item.createdAt?.seconds) { const d = new Date(item.createdAt.seconds * 1000); date.dateTime = d.toISOString(); date.textContent = d.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }); }
     else date.textContent = '以前の奉納';
-    meta.append(name, date); card.append(button, meta); grid.append(card);
-    composite(thumb, item.strokes || []).catch(() => { if (version === galleryVersion) $('#gallery-status').textContent = '絵馬の背景を表示できません。再読み込みしてください。'; });
+    meta.append(name, date); card.append(button, meta);
+    const entry = { card, thumb, item }; galleryCards.set(key, entry); return entry;
   });
+  const wanted = new Set(cards.map(entry => entry.card));
+  for (const card of [...grid.children]) if (!wanted.has(card)) card.remove();
+  // Reuse already-painted thumbnails when new records arrive or tabs change.
+  cards.forEach(({ card }, index) => { if (grid.children[index] !== card) grid.insertBefore(card, grid.children[index] || null); });
+  drawThumbnails(cards).catch(() => { $('#gallery-status').textContent = '絵馬の画像を表示できません。「更新」を押してください。'; });
   $('#more-gallery').hidden = items.length <= visibleCount;
 }
 async function loadGallery(force = false) {
-  if (galleryLoading) return;
+  if (galleryLoading) { renderGallery(); return; }
   if (allItems && !force) { renderGallery(); return; }
+  if (force) galleryCards.clear();
   galleryLoading = true; $('#refresh-gallery').disabled = true; renderGallery();
+  const receive = async items => {
+    allItems = items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    if (document.body.dataset.screen === 'gallery') renderGallery();
+    await yieldToInput();
+  };
+  let failure;
   try {
-    allItems = (await listEmas()).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)); renderGallery();
+    await receive(await listEmas({ onPage: receive }));
   } catch (error) {
+    failure = error;
     console.error('gallery load failed', error.code || error.message);
-    $('#gallery-status').textContent = '絵馬を読み込めませんでした。通信環境を確認して「更新」を押してください。保存済みの絵馬が消えたわけではありません。';
-  } finally { galleryLoading = false; $('#refresh-gallery').disabled = false; }
+  } finally {
+    galleryLoading = false; $('#refresh-gallery').disabled = false;
+    if (document.body.dataset.screen === 'gallery') renderGallery();
+    if (failure) $('#gallery-status').textContent = '絵馬を読み込めませんでした。表示できた絵馬は残しています。「更新」で再試行できます。';
+  }
 }
 $('#refresh-gallery').onclick = () => loadGallery(true);
 $('#more-gallery').onclick = () => { visibleCount += 18; renderGallery(); };
@@ -351,5 +397,5 @@ function navigate() {
   if (id === 'draw') renderDrawing();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
-window.addEventListener('hashchange', navigate);
+window.addEventListener('site:navigate', navigate);
 setSize(14); renderYearTabs(); renderDrawing(); navigate();

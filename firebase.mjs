@@ -19,10 +19,27 @@ export function connect() {
   })().catch(error => { connection = null; throw error; });
   return connection;
 }
-export async function listEmas() {
-  const { store, db } = await connect();
-  const snapshot = await store.getDocs(store.collection(db, 'emas'));
-  return snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+function withTimeout(promise, ms = 15000) {
+  let timer;
+  return Promise.race([promise, new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('通信がタイムアウトしました')), ms);
+  })]).finally(() => clearTimeout(timer));
+}
+export async function listEmas({ onPage } = {}) {
+  const { store, db } = await withTimeout(connect());
+  const items = [];
+  let cursor;
+  // Document ID ordering includes legacy records without createdAt/seasonYear.
+  while (true) {
+    const constraints = [store.orderBy(store.documentId()), store.limit(6)];
+    if (cursor) constraints.push(store.startAfter(cursor));
+    const snapshot = await withTimeout(store.getDocs(store.query(store.collection(db, 'emas'), ...constraints)));
+    items.push(...snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })));
+    if (onPage) await onPage([...items]);
+    if (snapshot.size < 6) break;
+    cursor = snapshot.docs[snapshot.docs.length - 1];
+  }
+  return items;
 }
 export async function saveEma(payload) {
   const { store, db } = await connect();
