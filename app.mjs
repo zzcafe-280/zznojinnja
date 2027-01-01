@@ -211,12 +211,13 @@ async function drawThumbnails(cards) {
     // Let this picture reach the screen and handle clicks before painting the next.
     await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
   }
+  if (job === thumbnailJob) $('#gallery-grid').setAttribute('aria-busy', String(galleryLoading));
 }
 function renderGallery() {
   ++galleryVersion;
   renderYearTabs(); const grid = $('#gallery-grid');
-  $('#archive-note').hidden = selectedYear === SEASON_YEAR;
-  const items = (allItems || []).filter(item => selectedYear === 'archive' ? yearOf(item, SEASON_YEAR - 1) < SEASON_YEAR : yearOf(item, SEASON_YEAR - 1) === selectedYear);
+  $('#archive-note').hidden = selectedYear === 'archive' || selectedYear === SEASON_YEAR;
+  const items = (allItems || []).filter(item => selectedYear === 'archive' || yearOf(item, SEASON_YEAR - 1) === selectedYear);
   $('#gallery-status').textContent = galleryLoading ? (items.length ? `${items.length}枚 · 続きを読み込み中…` : '読み込み中…') : !allItems ? '絵馬を読み込むには「更新」を押してください。' : items.length ? `${items.length}枚` : selectedYear === SEASON_YEAR ? 'まだ絵馬がありません。' : 'この年の絵馬はありません。';
   const cards = items.slice(0, visibleCount).map(item => {
     const key = item.id || item;
@@ -235,6 +236,16 @@ function renderGallery() {
   for (const card of [...grid.children]) if (!wanted.has(card)) card.remove();
   // Reuse already-painted thumbnails when new records arrive or tabs change.
   cards.forEach(({ card }, index) => { if (grid.children[index] !== card) grid.insertBefore(card, grid.children[index] || null); });
+  if (galleryLoading) {
+    const count = cards.length ? 3 : 6;
+    for (let i = 0; i < count; i++) {
+      const placeholder = document.createElement('article'); placeholder.className = 'gallery-placeholder';
+      placeholder.setAttribute('aria-hidden', 'true');
+      placeholder.innerHTML = '<div class="gallery-ghost"></div><div class="gallery-ghost-meta"></div>';
+      grid.append(placeholder);
+    }
+  }
+  grid.setAttribute('aria-busy', String(galleryLoading || cards.some(({ card }) => card.dataset.ready !== 'true')));
   drawThumbnails(cards).catch(() => { $('#gallery-status').textContent = '絵馬の画像を表示できません。「更新」を押してください。'; });
   $('#more-gallery').hidden = items.length <= visibleCount;
 }

@@ -27,18 +27,28 @@ function withTimeout(promise, ms = 15000) {
 }
 export async function listEmas({ onPage } = {}) {
   const { store, db } = await withTimeout(connect());
-  const items = [];
-  let cursor;
-  // Document ID ordering includes legacy records without createdAt/seasonYear.
-  while (true) {
-    const constraints = [store.orderBy(store.documentId()), store.limit(6)];
-    if (cursor) constraints.push(store.startAfter(cursor));
-    const snapshot = await withTimeout(store.getDocs(store.query(store.collection(db, 'emas'), ...constraints)));
-    items.push(...snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })));
-    if (onPage) await onPage([...items]);
-    if (snapshot.size < 6) break;
-    cursor = snapshot.docs[snapshot.docs.length - 1];
+  const items = [], seen = new Set();
+  async function readPages(order) {
+    let cursor;
+    while (true) {
+      const constraints = [order, store.limit(6)];
+      if (cursor) constraints.push(store.startAfter(cursor));
+      const snapshot = await withTimeout(store.getDocs(store.query(store.collection(db, 'emas'), ...constraints)));
+      let added = false;
+      for (const doc of snapshot.docs) {
+        if (seen.has(doc.id)) continue;
+        seen.add(doc.id); items.push({ ...doc.data(), id: doc.id }); added = true;
+      }
+      if (onPage && added) await onPage([...items]);
+      if (snapshot.size < 6) break;
+      cursor = snapshot.docs[snapshot.docs.length - 1];
+    }
   }
+  // Fetch recent wishes first, directly in server timestamp order.
+  await readPages(store.orderBy('createdAt', 'desc'));
+  // Firestore excludes missing fields from orderBy: retain undated legacy wishes too.
+  // Already displayed records are deduplicated and never painted a second time.
+  await readPages(store.orderBy(store.documentId()));
   return items;
 }
 export async function saveEma(payload) {

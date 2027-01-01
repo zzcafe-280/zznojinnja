@@ -329,3 +329,13 @@ body[data-screen="shop"] { --section:#766087; --section-tint:#f1eaf4; --section-
 .shop-token-label {display:flex;flex-direction:column;gap:8px;font-size:12px}.shop-token-label input,#shop-edit-list select {padding:9px;border:1px solid #ccc;border-radius:4px;font-size:16px}#shop-free {background:#f1eaf4;padding:10px;font-size:12px}
 
 #shop-cover {width:100%;height:100%;object-fit:contain}.shop-cover-fallback {font:600 55px var(--serif)}.shop-cover-fallback>span {display:block;font-size:18px}.shop-menu-art:has(#shop-cover:not([hidden])) .shop-cover-fallback {display:none}
+
+/* Blurred wooden plaques show where wishes will appear, without blocking input. */
+.gallery-placeholder { overflow:hidden; border:1px solid var(--section-border,var(--line)); border-radius:8px; padding:9px; background:#f1f4e9; }
+.gallery-ghost { aspect-ratio:1640 / 1040; background:url('ema.png') center / contain no-repeat; filter:blur(5px); opacity:.45; animation:ema-loading 1.8s ease-in-out infinite alternate; }
+.gallery-ghost-meta { width:45%; height:10px; margin:20px 5px 12px; border-radius:5px; background:#d5d8cd; opacity:.6; }
+.gallery-card>button { position:relative; }
+.gallery-card:not([data-ready="true"])>button::before { content:''; position:absolute; inset:9px; background:url('ema.png') center / contain no-repeat; filter:blur(5px); opacity:.45; animation:ema-loading 1.8s ease-in-out infinite alternate; }
+.gallery-card:not([data-ready="true"]) canvas { opacity:0; }
+@keyframes ema-loading { from { opacity:.25; } to { opacity:.6; } }
+@media(prefers-reduced-motion:reduce) { .gallery-ghost,.gallery-card>button::before { animation:none!important; } }

@@ -56,13 +56,13 @@ await page.getByRole('button', { name: '去年の願いさんの絵馬を大き�
 assert.ok(await page.locator('#ema-preview').evaluate(c => c.getContext('2d').getImageData(820, 650, 1, 1).data[3]) > 0, 'old eraser does not erase the wooden background');
 await page.getByRole('button', { name: '閉じる', exact: true }).click();
 await page.getByRole('button', { name: 'これまでの絵馬', exact: true }).click();
-assert.match(await page.locator('#gallery-status').innerText(), /3枚/);
+assert.match(await page.locator('#gallery-status').innerText(), /4枚/);
 assert.equal(await page.locator('#gallery-grid img').count(), 0, 'author names render as text, not HTML');
 await page.screenshot({ path: 'test-results/gallery-desktop.png', fullPage: true });
 await page.evaluate(() => localStorage.setItem('test-list-fail', '1'));
 await page.locator('#refresh-gallery').click(); await page.getByText(/絵馬を読み込めませんでした/).waitFor();
 await page.evaluate(() => localStorage.removeItem('test-list-fail'));
-await page.locator('#refresh-gallery').click(); await page.getByText(/3枚/).waitFor();
+await page.locator('#refresh-gallery').click(); await page.getByText(/4枚/).waitFor();
 await page.getByRole('link', { name: 'おみくじ', exact: true }).click();
 assert.equal(soundRequests.length, 0, 'no sound starts before the fortune interaction');
 assert.equal(await page.locator('#draw-fortune').isDisabled(), true);
